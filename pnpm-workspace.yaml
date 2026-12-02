@@ -1,3 +1,14 @@
+# pnpm 11+ reads allowBuilds; pnpm 10 reads ignoredBuiltDependencies.
+# None of these build scripts are needed: keep them off on both.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
+  msw: false
+  sharp: false
+  unrs-resolver: false
 ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - '@swc/core'
+  - msw
   - sharp
   - unrs-resolver
