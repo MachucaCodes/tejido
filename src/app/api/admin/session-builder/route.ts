@@ -1,5 +1,6 @@
 import { requireOrganizer } from "@/lib/admin-guard";
 import { getAnthropic, SESSION_BUILDER_MODEL } from "@/lib/anthropic";
+import { logLlmCall } from "@/lib/observability";
 import {
   PROPOSE_TOOL,
   SESSION_BUILDER_SYSTEM,
@@ -25,13 +26,24 @@ export async function POST(req: Request) {
     return new Response("last message must be from the user", { status: 400 });
   }
 
+  const apiMessages = toApiMessages(messages, currentDraft ?? null);
+  const started = Date.now();
   const stream = getAnthropic().messages.stream({
     model: SESSION_BUILDER_MODEL,
     max_tokens: 4000,
     system: SESSION_BUILDER_SYSTEM,
     tools: [PROPOSE_TOOL],
-    messages: toApiMessages(messages, currentDraft ?? null),
+    messages: apiMessages,
   });
+  // Saved so a builder chat can be read back later (it otherwise lives only
+  // in the organizer's browser tab).
+  const logBase = {
+    kind: "session_builder" as const,
+    model: SESSION_BUILDER_MODEL,
+    system_prompt: SESSION_BUILDER_SYSTEM,
+    request_messages: apiMessages,
+    request_params: { max_tokens: 4000, organizer_id: guard.user.id },
+  };
 
   // Newline-delimited JSON: {"text": "..."} chunks, then at most one
   // {"draft": {...}} when the model proposes a session.
@@ -48,8 +60,21 @@ export async function POST(req: Request) {
           (b) => b.type === "tool_use" && b.name === PROPOSE_TOOL.name,
         );
         if (draft?.type === "tool_use") send(controller, { draft: draft.input });
+        await logLlmCall({
+          ...logBase,
+          duration_ms: Date.now() - started,
+          status: "success",
+          raw_response: final,
+          parsed_output: draft?.type === "tool_use" ? draft.input : null,
+        });
       } catch (err) {
         console.error("[session-builder]", err);
+        await logLlmCall({
+          ...logBase,
+          duration_ms: Date.now() - started,
+          status: "error",
+          error_message: err instanceof Error ? err.message : String(err),
+        });
         send(controller, { error: "Something went wrong. Try again." });
       }
       controller.close();

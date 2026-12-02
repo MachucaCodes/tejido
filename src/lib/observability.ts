@@ -7,7 +7,8 @@ export type LlmCallKind =
   | "extract_points"
   | "cluster_points"
   | "analyze_participant"
-  | "summarize_session";
+  | "summarize_session"
+  | "session_builder";
 
 export type LlmCallStatus =
   | "success"

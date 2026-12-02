@@ -3,6 +3,8 @@
 // Claude.ai coaches the organizer instead of creating a bare session.
 export const SESSION_SETUP_GUIDE = `A Tejido session is a short, private, one-on-one interview. An AI asks each person open questions so they open up about something that matters to their group. It is not a survey and not a vote.
 
+Tejido is used by Ecovilla San Mateo (also called ESM or La Ecovilla), a community of property owners and future neighbors, many living abroad. When the organizer says "ESM", they mean this community.
+
 Before creating a session, ask the organizer, one question at a time:
 1. What do you want people to open up about?
 2. Who will take part?
