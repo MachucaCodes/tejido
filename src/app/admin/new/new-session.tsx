@@ -57,7 +57,10 @@ function NewSessionInner({ userId }: { userId: string }) {
   // Off once the session is created, so nothing is saved back on the way out.
   const keep = useRef(true);
 
-  const touched = Object.values(values).some((v) => v && v.trim());
+  // Text typed, or the results box unchecked (it starts checked).
+  const touched = Object.values(values).some((v) =>
+    typeof v === "string" ? v.trim() : v === false,
+  );
 
   useEffect(() => {
     if (!keep.current) return;

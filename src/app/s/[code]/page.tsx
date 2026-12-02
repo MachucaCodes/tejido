@@ -75,6 +75,11 @@ export default async function SessionPage({
     .select("id", { count: "exact", head: true })
     .eq("participant_id", participant.id);
 
+  // Group results off: participants get none of the room's data. Admins
+  // still load it for their preview.
+  const loadRoom = session.group_results || isAdmin;
+  const empty = { data: null } as const;
+
   const [
     turnsRes,
     analyzedRes,
@@ -85,24 +90,32 @@ export default async function SessionPage({
   ] = await Promise.all([
     turnsPromise,
     analyzedPromise,
-    admin
-      .from("themes")
-      .select("id, short_name, description, created_at")
-      .eq("session_id", code)
-      .order("created_at", { ascending: true }),
-    admin
-      .from("theme_assignments")
-      .select("theme_id, point_id, themes!inner(session_id)")
-      .eq("themes.session_id", code),
-    admin
-      .from("sessions")
-      .select("summary_text, summary_generated_at")
-      .eq("id", code)
-      .single(),
-    admin
-      .from("extracted_points")
-      .select("id, surface_phrase, participant_id, participants!inner(session_id)")
-      .eq("participants.session_id", code),
+    loadRoom
+      ? admin
+          .from("themes")
+          .select("id, short_name, description, created_at")
+          .eq("session_id", code)
+          .order("created_at", { ascending: true })
+      : empty,
+    loadRoom
+      ? admin
+          .from("theme_assignments")
+          .select("theme_id, point_id, themes!inner(session_id)")
+          .eq("themes.session_id", code)
+      : empty,
+    loadRoom
+      ? admin
+          .from("sessions")
+          .select("summary_text, summary_generated_at")
+          .eq("id", code)
+          .single()
+      : empty,
+    loadRoom
+      ? admin
+          .from("extracted_points")
+          .select("id, surface_phrase, participant_id, participants!inner(session_id)")
+          .eq("participants.session_id", code)
+      : empty,
   ]);
 
   const initialHasAnalyzed = (analyzedRes.count ?? 0) > 0;
@@ -158,6 +171,7 @@ export default async function SessionPage({
       isAdmin={isAdmin}
       archived={Boolean(session.archived_at)}
       connect={session.privacy === "connect"}
+      groupResults={session.group_results}
       initialConnectConsent={Boolean(participant.connect_consent_at)}
     />
   );

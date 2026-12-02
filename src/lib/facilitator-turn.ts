@@ -28,10 +28,13 @@ export async function startFacilitatorTurn({
 }) {
   const admin = createAdmin();
 
-  const { data: themes } = await admin
-    .from("themes")
-    .select("short_name, description")
-    .eq("session_id", session.id);
+  // With group results off, other people's views stay out of the chat too.
+  const { data: themes } = session.group_results
+    ? await admin
+        .from("themes")
+        .select("short_name, description")
+        .eq("session_id", session.id)
+    : { data: [] };
 
   const systemText = renderFacilitatorSystem(
     session.topic,
@@ -43,6 +46,7 @@ export async function startFacilitatorTurn({
       mechanics: session.prompt_mechanics,
       pacing: session.prompt_pacing,
     },
+    { groupResults: session.group_results },
   );
 
   // Server is the source of truth for transcript history. Pull prior turns,

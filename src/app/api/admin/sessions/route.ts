@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const guard = await requireOrganizer();
   if (!guard.ok) return new Response("unauthenticated", { status: 401 });
 
-  const { code, topic, intro_message, context, instructions, prompt_summary_system } =
+  const { code, topic, intro_message, context, instructions, prompt_summary_system, group_results } =
     (await req.json()) as {
       code?: string;
       topic?: string;
@@ -19,6 +19,7 @@ export async function POST(req: Request) {
       context?: string;
       instructions?: string;
       prompt_summary_system?: string;
+      group_results?: boolean;
     };
   // Errors use the form's words (Link name, Question), not the column names.
   const refuse = (body: CreateSessionError, status = 400) => NextResponse.json(body, { status });
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
     context: context?.trim() || null,
     instructions: instructions?.trim() || null,
     prompt_summary_system: prompt_summary_system?.trim() || null,
+    group_results: group_results !== false,
     created_by: guard.user.id,
   });
   if (error) {

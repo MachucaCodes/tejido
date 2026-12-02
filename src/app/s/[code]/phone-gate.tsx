@@ -21,10 +21,12 @@ import { logEvent } from "@/lib/client-log";
 export function PhoneGate({
   sessionCode,
   connect,
+  groupResults,
   onComplete,
 }: {
   sessionCode: string;
   connect: boolean;
+  groupResults: boolean;
   onComplete: (connectConsent: boolean) => void;
 }) {
   const t = useTranslations("gate");
@@ -67,16 +69,22 @@ export function PhoneGate({
                   </span>
                 </span>
               </label>
-              <p className="text-xs text-muted-foreground">
-                {tc("consentOptional")}
-              </p>
+              {groupResults && (
+                <p className="text-xs text-muted-foreground">
+                  {tc("consentOptional")}
+                </p>
+              )}
             </div>
           ) : null
         }
         intro={
           <div className="space-y-0.5">
-            <p className="text-sm font-medium">{t("title")}</p>
-            <p className="text-xs text-muted-foreground">{t("body")}</p>
+            <p className="text-sm font-medium">
+              {t(groupResults ? "title" : "titleNoResults")}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t(groupResults ? "body" : "bodyNoResults")}
+            </p>
           </div>
         }
       />

@@ -79,7 +79,9 @@
   },
   "gate": {
     "title": "See what others are saying",
-    "body": "While that runs, drop your number — we'll text a 6-digit code so you can come back later. Your responses are still shared anonymously with the group."
+    "body": "While that runs, drop your number — we'll text a 6-digit code so you can come back later. Your responses are still shared anonymously with the group.",
+    "titleNoResults": "Save your conversation",
+    "bodyNoResults": "Drop your number — we'll text a 6-digit code so you can come back later. Your answers are still shared without your name."
   },
   "connect": {
     "badgeConnect": "Connect session",
@@ -119,7 +121,12 @@
     "sendFailed": "Couldn't send — try again",
     "startFailedTitle": "Couldn't start your session.",
     "startFailedBody": "Anonymous sign-ins must be enabled on the Supabase project. Open the Supabase dashboard → Authentication → Sign In / Providers → Anonymous Sign-Ins, and toggle it on.",
-    "loadFailedTitle": "Couldn't load this session."
+    "loadFailedTitle": "Couldn't load this session.",
+    "senseMakingNote3NoResults": "We will be recording your session with the AI. We recommend you use the microphone to speak naturally to this tool like you would a neighbor. What you share goes to the organizers, without your name.",
+    "sharedLabel": "Shared",
+    "sharedBody": "Thank you. Your answers have been shared with the organizers.",
+    "sharing": "Sharing your answers with the organizers…",
+    "openThreadBodyNoResults": "This conversation stays open. Anything else you add will be shared with the organizers too."
   },
   "room": {
     "fromTheRoom": "From the room",

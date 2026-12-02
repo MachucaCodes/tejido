@@ -17,6 +17,7 @@ export const EMPTY_SESSION: SessionDraft = {
   context: "",
   instructions: "",
   prompt_summary_system: "",
+  group_results: true,
 };
 
 // The one form on /admin/new. Controlled from the page, so the chat can fill
@@ -41,6 +42,7 @@ export default function CreateSessionForm({
   const context = values.context ?? "";
   const instructions = values.instructions ?? "";
   const summaryFocus = values.prompt_summary_system ?? "";
+  const groupResults = values.group_results !== false;
   const set = (key: keyof SessionDraft) => (value: string) => onChange({ ...values, [key]: value });
   const setCode = set("code");
   const setTopic = set("topic");
@@ -71,6 +73,7 @@ export default function CreateSessionForm({
         context,
         instructions,
         prompt_summary_system: summaryFocus,
+        group_results: groupResults,
         }),
       });
     } catch {
@@ -202,28 +205,61 @@ export default function CreateSessionForm({
           className="field-sizing-content min-h-16 w-full rounded-md border bg-background px-3 py-2 text-sm"
         />
       </div>
-      <div className="space-y-1">
-        <div className="flex items-center gap-1">
-          <label className="text-xs font-medium" htmlFor="summary-focus">
-            Summary focus
-          </label>
-          <InfoTip label="About summary focus">
-            Guidance for the AI that writes the session summary. Leave blank for the default.
-          </InfoTip>
+      <GroupResultsCheckbox
+        checked={groupResults}
+        onChange={(checked) => onChange({ ...values, group_results: checked })}
+      />
+      {groupResults && (
+        <div className="space-y-1">
+          <div className="flex items-center gap-1">
+            <label className="text-xs font-medium" htmlFor="summary-focus">
+              Summary focus
+            </label>
+            <InfoTip label="About summary focus">
+              Guidance for the AI that writes the session summary. Leave blank for the default.
+            </InfoTip>
+          </div>
+          <textarea
+            id="summary-focus"
+            value={summaryFocus}
+            onChange={(e) => setSummaryFocus(e.target.value)}
+            rows={2}
+            placeholder="Optional"
+            className="field-sizing-content min-h-16 w-full rounded-md border bg-background px-3 py-2 text-sm"
+          />
         </div>
-        <textarea
-          id="summary-focus"
-          value={summaryFocus}
-          onChange={(e) => setSummaryFocus(e.target.value)}
-          rows={2}
-          placeholder="Optional"
-          className="field-sizing-content min-h-16 w-full rounded-md border bg-background px-3 py-2 text-sm"
-        />
-      </div>
+      )}
       {error && !error.field && <p className="text-xs text-destructive">{error.error}</p>}
       <Button type="submit" disabled={busy}>
         {busy ? "Creating…" : "Create session"}
       </Button>
     </form>
+  );
+}
+
+// Shared with the Edit form.
+export function GroupResultsCheckbox({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
+      />
+      <span className="space-y-0.5">
+        <span className="block text-xs font-medium">Show people the group results</span>
+        <span className="block text-xs text-muted-foreground">
+          When they finish, people see the themes and a group summary. Turn off to show
+          only a thank-you. You still see everything here.
+        </span>
+      </span>
+    </label>
   );
 }

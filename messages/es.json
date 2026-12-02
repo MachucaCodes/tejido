@@ -79,7 +79,9 @@
   },
   "gate": {
     "title": "Vea lo que están diciendo los demás",
-    "body": "Mientras eso corre, déjenos su número — le enviaremos un código de 6 dígitos por mensaje de texto para que pueda volver después. Sus respuestas se comparten igual de forma anónima con el grupo."
+    "body": "Mientras eso corre, déjenos su número — le enviaremos un código de 6 dígitos por mensaje de texto para que pueda volver después. Sus respuestas se comparten igual de forma anónima con el grupo.",
+    "titleNoResults": "Guarde su conversación",
+    "bodyNoResults": "Déjenos su número — le enviaremos un código de 6 dígitos por mensaje de texto para que pueda volver después. Sus respuestas se comparten igual sin su nombre."
   },
   "connect": {
     "badgeConnect": "Sesión para conectar",
@@ -119,7 +121,12 @@
     "sendFailed": "No se pudo enviar — intente de nuevo",
     "startFailedTitle": "No se pudo iniciar su sesión.",
     "startFailedBody": "Hay que habilitar los inicios de sesión anónimos en el proyecto de Supabase. Abra el panel de Supabase → Authentication → Sign In / Providers → Anonymous Sign-Ins, y actívelo.",
-    "loadFailedTitle": "No se pudo cargar esta sesión."
+    "loadFailedTitle": "No se pudo cargar esta sesión.",
+    "senseMakingNote3NoResults": "Vamos a grabar su sesión con la IA. Le recomendamos usar el micrófono para hablarle con naturalidad, como le hablaría a un vecino. Lo que comparta llega a los organizadores, sin su nombre.",
+    "sharedLabel": "Compartido",
+    "sharedBody": "Gracias. Sus respuestas se compartieron con los organizadores.",
+    "sharing": "Compartiendo sus respuestas con los organizadores…",
+    "openThreadBodyNoResults": "Esta conversación sigue abierta. Cualquier cosa que agregue también se compartirá con los organizadores."
   },
   "room": {
     "fromTheRoom": "Del grupo",

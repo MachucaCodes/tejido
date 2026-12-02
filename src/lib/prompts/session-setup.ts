@@ -18,6 +18,7 @@ Then draft the session and show it to the organizer:
 - context: only facts the interviewer shares if asked. Leave it empty if there are none.
 - instructions: a few short lines. How to open, 2-4 example questions to pick from, and what we want to understand before closing.
 - prompt_summary_system (optional): one or two sentences on what the group summary should focus on.
+- group_results: on by default (people see the themes and a group summary when they finish). Turn it off only if the organizer says they don't want people to see group results; then leave prompt_summary_system empty.
 
 Write in English only. Tejido translates the topic and intro to Spanish itself.
 

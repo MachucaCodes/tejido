@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { requireOrganizer } from "@/lib/admin-guard";
@@ -72,7 +73,7 @@ export default async function SynthesisHistoryPage({
   const { data: session, error: sessionError } = await admin
     .from("sessions")
     .select(
-      "id, topic, status, archived_at, created_at, created_by, summary_text, summary_generated_at",
+      "id, topic, status, archived_at, created_at, created_by, summary_text, summary_generated_at, group_results",
     )
     .eq("id", code)
     .maybeSingle();
@@ -169,12 +170,28 @@ export default async function SynthesisHistoryPage({
                 before it.
               </InfoTip>
               {/* With nothing waiting, rebuilding is a rare extra, not the page's job. */}
-              {pending.length === 0 && <RebuildButton code={session.id} compact />}
+              {pending.length === 0 && session.group_results && (
+                <RebuildButton code={session.id} compact />
+              )}
               <FindSources code={session.id} />
             </>
           ) : undefined
         }
       />
+
+      {!session.group_results && (
+        <section className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+          Group results are off for this session, so no summary is written and
+          people don&apos;t see the themes. Turn them on in{" "}
+          <Link
+            href={`/admin/sessions/${encodeURIComponent(session.id)}/settings`}
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            Settings
+          </Link>
+          .
+        </section>
+      )}
 
       {summaries.length === 0 ? (
         <section className="space-y-3 rounded-lg border border-border bg-card p-4">
@@ -183,7 +200,9 @@ export default async function SynthesisHistoryPage({
               No summary yet. It&apos;s written once people have answered.
             </p>
             {/* Nothing to summarise without answers. */}
-            {points.length > 0 && <RebuildButton code={session.id} />}
+            {points.length > 0 && session.group_results && (
+              <RebuildButton code={session.id} />
+            )}
           </div>
           <VoiceList groups={pendingVoices} labels={labelByParticipant} />
         </section>
@@ -198,7 +217,7 @@ export default async function SynthesisHistoryPage({
                     {`${pendingVoices.length} ${pendingVoices.length === 1 ? "voice" : "voices"}, ${pending.length} ${pending.length === 1 ? "point" : "points"} since ${fmt(summaries[summaries.length - 1].at)}.`}
                   </p>
                 </div>
-                <RebuildButton code={session.id} />
+                {session.group_results && <RebuildButton code={session.id} />}
               </div>
               <VoiceList groups={pendingVoices} labels={labelByParticipant} />
             </section>

@@ -121,12 +121,18 @@ export type FacilitatorPromptOverrides = {
   pacing?: string | null;
 };
 
+// Added only when the organizer turned group results off for the session.
+export const NO_GROUP_RESULTS_BLOCK = `
+NO GROUP RESULTS: This participant will not see what others said. Never say they'll see the room, results, themes or what others think. When you close, thank them and tell them, in your own words, "Your answers go to the organizers." Still put [READY_TO_SHARE] on its own line when you close.
+`;
+
 export function renderFacilitatorSystem(
   topic: string,
   context: string | null = null,
   perspectivesBlock = "",
   instructions: string | null = null,
   overrides: FacilitatorPromptOverrides = {},
+  { groupResults = true }: { groupResults?: boolean } = {},
 ): string {
   const taskFraming = overrides.taskFraming?.trim() || DEFAULT_TASK_FRAMING;
   const mechanics = overrides.mechanics?.trim() || DEFAULT_MECHANICS;
@@ -144,6 +150,6 @@ THE TOPIC BEING EXPLORED:
 ${topic}
 ${contextBlock}
 ${mechanics}
-${perspectivesBlock}${instructionsBlock}
+${perspectivesBlock}${instructionsBlock}${groupResults ? "" : NO_GROUP_RESULTS_BLOCK}
 ${pacing}`;
 }

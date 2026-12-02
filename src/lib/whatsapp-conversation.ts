@@ -192,7 +192,7 @@ export async function handleInbound(messageId: string, phone: string, origin: st
   }
 
   if (!(await acquireLock(invite.id))) return;
-  let share: { participantId: string } | null = null;
+  let share: { participantId: string; groupResults: boolean } | null = null;
   try {
     // Claim everything unprocessed now that we hold the lock.
     const { data: batch } = await admin
@@ -268,8 +268,8 @@ export async function handleInbound(messageId: string, phone: string, origin: st
     }
 
     if (!participantId) return;
-    const { ready } = await runTurn({ invite, participantId, phone, userText, via, lang });
-    if (ready) share = { participantId };
+    const { ready, groupResults } = await runTurn({ invite, participantId, phone, userText, via, lang });
+    if (ready) share = { participantId, groupResults };
   } catch (err) {
     console.error("[whatsapp] handleInbound failed", err);
     await sendWhatsAppText(phone, copy.error, invite.id).catch(() => {});
@@ -278,7 +278,7 @@ export async function handleInbound(messageId: string, phone: string, origin: st
   }
 
   // Analysis is slow; run it outside the lock so the next message isn't held up.
-  if (share) await shareResults(invite, share.participantId, phone, lang, origin);
+  if (share) await shareResults(invite, share.participantId, phone, lang, origin, share.groupResults);
 }
 
 /**
@@ -291,6 +291,7 @@ async function shareResults(
   phone: string,
   lang: Locale,
   origin: string,
+  groupResults: boolean,
 ) {
   try {
     await analyzeParticipant(participantId);
@@ -304,7 +305,8 @@ async function shareResults(
   } catch (err) {
     console.error("[whatsapp] summary regen failed", err);
   }
-  if (invite.results_link_sent_at) return;
+  // No group results: the interviewer's own closing is the last word.
+  if (!groupResults || invite.results_link_sent_at) return;
   const link = `${origin}/s/${encodeURIComponent(invite.session_id)}?via=whatsapp`;
   const sent = await sendWhatsAppText(phone, COPY[lang].results(link), invite.id);
   if (sent.ok) {
@@ -329,7 +331,7 @@ async function runTurn({
   userText: string;
   via: "text" | "voice";
   lang: Locale;
-}): Promise<{ ready: boolean }> {
+}): Promise<{ ready: boolean; groupResults: boolean }> {
   const admin = createAdmin();
   const copy = COPY[lang];
   const { data: p } = await admin
@@ -337,11 +339,11 @@ async function runTurn({
     .select("user_id")
     .eq("id", participantId)
     .single();
-  if (!p) return { ready: false };
+  if (!p) return { ready: false, groupResults: true };
   const { session, participant } = await getOrCreateParticipant(invite.session_id, p.user_id);
   if (session.status !== "open" || session.archived_at) {
     await sendWhatsAppText(phone, copy.noConversation, invite.id);
-    return { ready: false };
+    return { ready: false, groupResults: session.group_results };
   }
 
   const turn = await startFacilitatorTurn({ session, participant, userText, via });
@@ -354,11 +356,11 @@ async function runTurn({
   }
   if (result.refusal) {
     await sendWhatsAppText(phone, copy.lostThread, invite.id);
-    return { ready: false };
+    return { ready: false, groupResults: session.group_results };
   }
 
   const ready = result.text.includes(READY_TOKEN);
   const reply = result.text.replaceAll(READY_TOKEN, "").trim();
   if (reply) await sendWhatsAppText(phone, reply, invite.id);
-  return { ready };
+  return { ready, groupResults: session.group_results };
 }

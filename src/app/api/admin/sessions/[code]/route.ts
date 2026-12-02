@@ -25,6 +25,7 @@ type Body = {
   status?: "open" | "closed";
   archived?: boolean;
   privacy?: "anonymous" | "connect";
+  group_results?: boolean;
   prompt_task_framing?: string | null;
   prompt_mechanics?: string | null;
   prompt_pacing?: string | null;
@@ -105,6 +106,9 @@ export async function PATCH(
     // organizers, so it isn't something any self-serve organizer can switch on.
     if (!guard.isAdmin) return new Response("admins only", { status: 403 });
     update.privacy = body.privacy;
+  }
+  if (typeof body.group_results === "boolean") {
+    update.group_results = body.group_results;
   }
   if (typeof body.archived === "boolean") {
     update.archived_at = body.archived ? new Date().toISOString() : null;

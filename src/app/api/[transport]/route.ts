@@ -157,10 +157,16 @@ const handler = createMcpHandler(
             .string()
             .optional()
             .describe("Optional extra instructions for the facilitator"),
+          group_results: z
+            .boolean()
+            .optional()
+            .describe(
+              "Default true: people see the themes and a group summary when they finish. false: they see only a thank-you, and no summary is written.",
+            ),
           ...PROMPT_INPUT_SCHEMA,
         },
       },
-      async ({ code, topic, intro_message, context, instructions, ...prompts }, extra) => {
+      async ({ code, topic, intro_message, context, instructions, group_results, ...prompts }, extra) => {
         const userId = extra.authInfo?.extra?.userId as string | undefined;
         if (!userId) return text("Error: unauthenticated");
 
@@ -172,6 +178,7 @@ const handler = createMcpHandler(
           intro_message: trimmedIntro,
           context: context?.trim() || null,
           instructions: instructions?.trim() || null,
+          group_results: group_results !== false,
           created_by: userId,
         };
         const promptError = applyPromptOverrides(prompts, row);
@@ -324,6 +331,12 @@ const handler = createMcpHandler(
           intro_message: z.string().optional(),
           context: z.string().optional(),
           instructions: z.string().optional(),
+          group_results: z
+            .boolean()
+            .optional()
+            .describe(
+              "Default true: people see the themes and a group summary when they finish. false: they see only a thank-you, and no summary is written.",
+            ),
           ...PROMPT_INPUT_SCHEMA,
         },
       },
@@ -336,6 +349,7 @@ const handler = createMcpHandler(
         intro_message,
         context,
         instructions,
+        group_results,
         ...prompts
       }) => {
         const update: Record<string, unknown> = {};
@@ -351,6 +365,7 @@ const handler = createMcpHandler(
         if (typeof intro_message === "string") update.intro_message = intro_message.trim() || null;
         if (typeof context === "string") update.context = context.trim() || null;
         if (typeof instructions === "string") update.instructions = instructions.trim() || null;
+        if (typeof group_results === "boolean") update.group_results = group_results;
         const promptError = applyPromptOverrides(prompts, update);
         if (promptError) return text(promptError);
 

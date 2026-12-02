@@ -60,6 +60,7 @@ export default function ChatClient({
   isAdmin,
   archived,
   connect,
+  groupResults,
   initialConnectConsent,
 }: {
   sessionCode: string;
@@ -76,6 +77,9 @@ export default function ChatClient({
   // "Connect" session: participants may opt in to being introduced to
   // neighbors with similar interests. Everything shared stays anonymous.
   connect: boolean;
+  // false = the organizer turned group results off: participants see a
+  // thank-you instead of the room's themes and summary.
+  groupResults: boolean;
   initialConnectConsent: boolean;
 }) {
   const t = useTranslations("session");
@@ -425,6 +429,7 @@ export default function ChatClient({
       <SenseMakingModal
         open={introOpen}
         connect={connect}
+        groupResults={groupResults}
         onAcknowledge={acknowledgeIntro}
       />
 
@@ -436,6 +441,7 @@ export default function ChatClient({
           initialThemes={initialThemes}
           initialSummary={initialSummary}
           initialPoints={initialPoints}
+          groupResults={groupResults}
         />
       )}
 
@@ -486,8 +492,11 @@ export default function ChatClient({
               return (
                 <>
                   {messages.slice(0, splitAt).map(renderMsg)}
-                  {!hasAnalyzed && showAnalyzing && <AnalyzingPlaceholder />}
-                  {hasAnalyzed && (
+                  {!hasAnalyzed && showAnalyzing && (
+                    <AnalyzingPlaceholder groupResults={groupResults} />
+                  )}
+                  {hasAnalyzed && !groupResults && <SharedNote />}
+                  {hasAnalyzed && groupResults && (
                     <ThemesPanel
                       sessionCode={sessionCode}
                       initialThemes={initialThemes}
@@ -505,7 +514,7 @@ export default function ChatClient({
                       onChange={setConnectConsent}
                     />
                   )}
-                  {hasAnalyzed && <OpenThreadNote />}
+                  {hasAnalyzed && <OpenThreadNote groupResults={groupResults} />}
                   {messages.slice(splitAt).map(renderMsg)}
                 </>
               );
@@ -530,6 +539,7 @@ export default function ChatClient({
             <PhoneGate
               sessionCode={sessionCode}
               connect={connect}
+              groupResults={groupResults}
               onComplete={(consented) => {
                 if (consented) setConnectConsent(true);
                 const analyzeInFlight = analyzingRef.current;
@@ -588,10 +598,12 @@ export default function ChatClient({
 function SenseMakingModal({
   open,
   connect,
+  groupResults,
   onAcknowledge,
 }: {
   open: boolean;
   connect: boolean;
+  groupResults: boolean;
   onAcknowledge: () => void;
 }) {
   const t = useTranslations("session");
@@ -660,7 +672,11 @@ function SenseMakingModal({
             {SENSE_MAKING_NOTE_KEYS.map((key) => (
               <div key={key}>
                 <p className="font-sans text-[15px] leading-[1.65] text-foreground/85">
-                  {t(key)}
+                  {t(
+                    key === "senseMakingNote3" && !groupResults
+                      ? "senseMakingNote3NoResults"
+                      : key,
+                  )}
                 </p>
               </div>
             ))}
@@ -748,6 +764,7 @@ function AdminResultsModal({
   initialThemes,
   initialSummary,
   initialPoints,
+  groupResults,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -755,6 +772,7 @@ function AdminResultsModal({
   initialThemes: Theme[];
   initialSummary: { text: string | null; generatedAt: string | null };
   initialPoints: Point[];
+  groupResults: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -769,7 +787,9 @@ function AdminResultsModal({
             Admin preview
           </p>
           <p className="mt-1 font-display text-[1.05rem] italic leading-none text-foreground">
-            What participants see
+            {groupResults
+              ? "What participants see"
+              : "Group results are off: participants don't see this"}
           </p>
         </div>
         <div className="px-6 py-6">
@@ -1008,7 +1028,7 @@ function FinalizeErrorBanner({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-function OpenThreadNote() {
+function OpenThreadNote({ groupResults }: { groupResults: boolean }) {
   const t = useTranslations("session");
   return (
     <section className="flex w-full max-w-[40rem] flex-col gap-3">
@@ -1019,13 +1039,13 @@ function OpenThreadNote() {
         <span>{t("openThread")}</span>
       </div>
       <p className="font-display text-[1rem] italic leading-[1.55] text-foreground/80 sm:text-[1.05rem]">
-        {t("openThreadBody")}
+        {t(groupResults ? "openThreadBody" : "openThreadBodyNoResults")}
       </p>
     </section>
   );
 }
 
-function AnalyzingPlaceholder() {
+function AnalyzingPlaceholder({ groupResults }: { groupResults: boolean }) {
   const t = useTranslations("session");
   return (
     <section className="flex w-full max-w-[40rem] flex-col gap-3">
@@ -1034,7 +1054,7 @@ function AnalyzingPlaceholder() {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-70" />
           <span className="relative inline-flex size-1.5 rounded-full bg-[var(--accent)]" />
         </span>
-        <span>{t("fromTheRoom")}</span>
+        <span>{t(groupResults ? "fromTheRoom" : "sharedLabel")}</span>
       </div>
       <div className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--accent)]/30 bg-[var(--accent)]/5 px-4 py-3.5">
         <span
@@ -1042,9 +1062,25 @@ function AnalyzingPlaceholder() {
           aria-hidden
         />
         <p className="font-display text-[0.98rem] italic leading-relaxed text-foreground/80 sm:text-[1.02rem]">
-          {t("pullingIn")}
+          {t(groupResults ? "pullingIn" : "sharing")}
         </p>
       </div>
+    </section>
+  );
+}
+
+// Shown instead of the room when the organizer turned group results off.
+function SharedNote() {
+  const t = useTranslations("session");
+  return (
+    <section className="flex w-full max-w-[40rem] flex-col gap-3">
+      <div className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.24em] text-muted-foreground">
+        <span className="size-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
+        <span>{t("sharedLabel")}</span>
+      </div>
+      <p className="font-display text-[1.15rem] italic leading-[1.5] text-foreground/90 sm:text-[1.25rem]">
+        {t("sharedBody")}
+      </p>
     </section>
   );
 }

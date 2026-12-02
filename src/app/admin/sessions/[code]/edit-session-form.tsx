@@ -16,6 +16,7 @@ import {
   DEFAULT_PERSPECTIVES_INSTRUCTIONS,
   DEFAULT_TASK_FRAMING,
 } from "@/lib/prompts/facilitator";
+import { GroupResultsCheckbox } from "@/app/admin/create-session-form";
 import { DEFAULT_SUMMARY_PROMPT } from "@/lib/prompts/summary";
 
 type PromptOverrides = {
@@ -126,6 +127,7 @@ export default function EditSessionForm({
   initialIntroMessageEs,
   initialContext,
   initialInstructions,
+  initialGroupResults,
   initialPromptOverrides,
 }: {
   code: string;
@@ -135,6 +137,7 @@ export default function EditSessionForm({
   initialIntroMessageEs: string;
   initialContext: string;
   initialInstructions: string;
+  initialGroupResults: boolean;
   initialPromptOverrides: PromptOverrides;
 }) {
   const router = useRouter();
@@ -147,6 +150,7 @@ export default function EditSessionForm({
   const [introMessageEs, setIntroMessageEs] = useState(initialIntroMessageEs);
   const [context, setContext] = useState(initialContext);
   const [instructions, setInstructions] = useState(initialInstructions);
+  const [groupResults, setGroupResults] = useState(initialGroupResults);
   const [promptOverrides, setPromptOverrides] =
     useState<PromptOverrides>(initialPromptOverrides);
   const [busy, setBusy] = useState(false);
@@ -166,6 +170,7 @@ export default function EditSessionForm({
     introMessageEs !== initialIntroMessageEs ||
     context !== initialContext ||
     instructions !== initialInstructions ||
+    groupResults !== initialGroupResults ||
     summaryFocus !== initialPromptOverrides.summarySystem ||
     promptsDirty;
 
@@ -200,6 +205,7 @@ export default function EditSessionForm({
       intro_message: introMessage,
       context,
       instructions,
+      group_results: groupResults,
     };
     for (const f of PROMPT_FIELDS) {
       body[f.bodyField] = promptOverrides[f.key];
@@ -370,24 +376,28 @@ export default function EditSessionForm({
         />
       </div>
 
-      <div className="space-y-1">
-        <div className="flex items-center gap-1">
-          <label className="text-xs font-medium" htmlFor="summary-focus">
-            Summary focus
-          </label>
-          <InfoTip label="About summary focus">
-            Guidance for the AI that writes the session summary. Leave blank for the default.
-          </InfoTip>
+      <GroupResultsCheckbox checked={groupResults} onChange={setGroupResults} />
+
+      {groupResults && (
+        <div className="space-y-1">
+          <div className="flex items-center gap-1">
+            <label className="text-xs font-medium" htmlFor="summary-focus">
+              Summary focus
+            </label>
+            <InfoTip label="About summary focus">
+              Guidance for the AI that writes the session summary. Leave blank for the default.
+            </InfoTip>
+          </div>
+          <textarea
+            id="summary-focus"
+            value={summaryFocus}
+            onChange={(e) => updateOverride("summarySystem", e.target.value)}
+            rows={2}
+            placeholder="Optional"
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+          />
         </div>
-        <textarea
-          id="summary-focus"
-          value={summaryFocus}
-          onChange={(e) => updateOverride("summarySystem", e.target.value)}
-          rows={2}
-          placeholder="Optional"
-          className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-        />
-      </div>
+      )}
 
       <details className="rounded-md border bg-background/50">
         <summary className="flex cursor-pointer select-none items-center gap-1 px-3 py-2 text-xs font-medium">

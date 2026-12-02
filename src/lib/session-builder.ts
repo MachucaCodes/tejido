@@ -9,6 +9,9 @@ export type SessionDraft = {
   context?: string;
   instructions?: string;
   prompt_summary_system?: string;
+  // Participants see the themes and group summary when they finish.
+  // Missing means on.
+  group_results?: boolean;
 };
 
 export type BuilderMessage = {
@@ -35,6 +38,11 @@ export const PROPOSE_TOOL: Tool = {
       context: { type: "string" },
       instructions: { type: "string" },
       prompt_summary_system: { type: "string" },
+      group_results: {
+        type: "boolean",
+        description:
+          "true (default): people see the themes and a group summary when they finish. false: they see nothing of what others said and no summary is written.",
+      },
     },
     required: ["code", "topic", "intro_message", "instructions"],
   },

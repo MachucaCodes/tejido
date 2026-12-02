@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
 import { requireAdmin } from "@/lib/admin-guard";
@@ -28,10 +28,12 @@ export default async function SessionPointsPage({
 
   const { data: session } = await admin
     .from("sessions")
-    .select("id, topic, topic_es")
+    .select("id, topic, topic_es, group_results")
     .eq("id", code)
     .single();
   if (!session) notFound();
+  // Group results off: only admins see what others said.
+  if (!session.group_results && !isAdmin) redirect(`/s/${encodeURIComponent(code)}`);
 
   const locale = await getLocale();
 

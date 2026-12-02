@@ -25,6 +25,8 @@ export type SessionRecord = {
   prompt_mechanics: string | null;
   prompt_pacing: string | null;
   prompt_perspectives_instructions: string | null;
+  // false = participants see no group results (no themes, no summary).
+  group_results: boolean;
 };
 
 export async function getCurrentUser() {
@@ -55,7 +57,7 @@ export async function getOrCreateParticipant(
   const { data: session, error: sessionErr } = await admin
     .from("sessions")
     .select(
-      "id, topic, topic_es, context, intro_message, intro_message_es, instructions, status, privacy, archived_at, prompt_task_framing, prompt_mechanics, prompt_pacing, prompt_perspectives_instructions",
+      "id, topic, topic_es, context, intro_message, intro_message_es, instructions, status, privacy, archived_at, prompt_task_framing, prompt_mechanics, prompt_pacing, prompt_perspectives_instructions, group_results",
     )
     .eq("id", sessionCode)
     .single();

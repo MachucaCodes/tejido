@@ -26,7 +26,7 @@ export default async function SessionSettings({
   const { data: session, error: sessionError } = await admin
     .from("sessions")
     .select(
-      "id, created_by, topic, topic_es, intro_message, intro_message_es, context, instructions, status, privacy, created_at, archived_at, prompt_task_framing, prompt_mechanics, prompt_pacing, prompt_perspectives_instructions, prompt_analysis_system, prompt_analysis_prompt, prompt_summary_system, prompt_summary_prompt",
+      "id, created_by, topic, topic_es, intro_message, intro_message_es, context, instructions, status, privacy, created_at, archived_at, prompt_task_framing, prompt_mechanics, prompt_pacing, prompt_perspectives_instructions, prompt_analysis_system, prompt_analysis_prompt, prompt_summary_system, prompt_summary_prompt, group_results",
     )
     .eq("id", code)
     .maybeSingle();
@@ -80,6 +80,7 @@ export default async function SessionSettings({
         initialIntroMessageEs={session.intro_message_es ?? ""}
         initialContext={session.context ?? ""}
         initialInstructions={session.instructions ?? ""}
+        initialGroupResults={session.group_results}
         initialPromptOverrides={{
           taskFraming: session.prompt_task_framing ?? "",
           mechanics: session.prompt_mechanics ?? "",

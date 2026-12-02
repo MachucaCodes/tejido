@@ -29,7 +29,7 @@ const GROWTH_TO_REBUILD = 1.1;
 const LOCK_STALE_MS = 5 * 60 * 1000;
 
 type RegenDecision =
-  | { regenerate: false; reason: "no_data" | "no_change" }
+  | { regenerate: false; reason: "no_data" | "no_change" | "off" }
   | {
       regenerate: true;
       reason: "no_summary" | "grew" | "forced";
@@ -68,10 +68,13 @@ async function decideRegen(
     countVoices(sessionId),
     admin
       .from("sessions")
-      .select("summary_text, summary_voice_count")
+      .select("summary_text, summary_voice_count, group_results")
       .eq("id", sessionId)
       .single(),
   ]);
+  // The organizer turned group results off: no summary for this session.
+  if (session && !session.group_results)
+    return { regenerate: false, reason: "off" };
   if (!themeCount || voices === 0)
     return { regenerate: false, reason: "no_data" };
 
